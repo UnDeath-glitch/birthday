@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Envelope 💌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= BACKGROUND ================= */
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 20% 20%,#2a0045,#000),
+    radial-gradient(circle at 80% 80%,#140021,#000);
+  overflow:hidden;
+  font-family:'Poppins',sans-serif;
+  color:#fff;
+}
+
+/* Floating hearts */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:20px;
+  animation:float 8s linear forwards;
+  opacity:.8;
+}
+@keyframes float{
+  to{transform:translateY(-110vh) scale(1.6);opacity:0}
+}
+
+/* Fireflies */
+.firefly{
+  position:fixed;
+  width:6px;
+  height:6px;
+  background:#fff;
+  border-radius:50%;
+  box-shadow:0 0 10px #fff,0 0 20px #ff9edb;
+  animation:fly 10s linear infinite;
+}
+@keyframes fly{
+  from{transform:translateY(100vh)}
+  to{transform:translateY(-10vh)}
+}
+
+/* ================= ENVELOPE ================= */
+.envelope-wrap{
+  position:relative;
+  width:600px;
+  height:400px;
+  perspective:1000px;
+}
+
+.envelope{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg,#ff4d9d,#7b2cbf);
+  border-radius:16px;
+  box-shadow:0 0 40px #ff4d9d,0 0 100px #7b2cbf;
+  cursor:pointer;
+  overflow:hidden;
+}
+
+.flap{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg,#ff4d9d,#7b2cbf);
+  clip-path:polygon(0 0,100% 0,50% 60%);
+  transform-origin:top;
+  transition:.8s ease;
+  z-index:3;
+}
+.open .flap{transform:rotateX(180deg)}
+
+.seal{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:75px;
+  z-index:4;
+  transition:.6s;
+}
+.open .seal{opacity:.25}
+
+/* ================= LETTER ================= */
+.letter{
+  position:absolute;
+  width:90%;
+  height:90%;
+  background:linear-gradient(135deg,#ffffff,#ffe6f5);
+  color:#000;
+  left:5%;
+  bottom:-100%;
+  border-radius:14px;
+  padding:18px;
+  overflow:auto;
+  transition:1s ease;
+  box-shadow:0 0 30px rgba(0,0,0,.5);
+}
+.open .letter{bottom:5%}
+
+/* Neon title */
+.neon-text{
+  font-family:'Great Vibes',cursive;
+  font-size:2.2rem;
+  text-align:center;
+  color:#ff6eca;
+  text-shadow:0 0 5px #ff4d9d,0 0 15px #ff4d9d,0 0 30px #ff4d9d,0 0 60px #7b2cbf;
+}
+
+/* Auto name */
+.auto-name{
+  text-align:center;
+  font-size:1.2rem;
+  margin-bottom:10px;
+  color:#6610f2;
+  font-family: cursive;
+  text-shadow:0 0 5px #ff4d9d,0 0 10px #7b2cbf;
+}
+
+/* Letter box */
+.letter-display{
+    background:linear-gradient(135deg,#0a0014,#1a002b);
+    border-radius:12px;
+    padding:14px;
+    font-size:.95rem;
+    line-height:1.6;
+    color:#ffd6f9;
+    box-shadow:
+      inset 0 0 20px rgba(0,0,0,.9),
+      0 0 20px rgba(255,77,157,.4),
+      0 0 40px rgba(123,44,191,.4);
+    margin-bottom:10px;
+    white-space:pre-line;
+}
+
+/* Editor */
+.cool-editor{
+  width:100%;
+  height:120px;
+  border-radius:12px;
+  border:none;
+  padding:12px;
+  font-size:.9rem;
+  background:linear-gradient(135deg,#140021,#2a0045);
+  color:#fff;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 0 15px #7b2cbf;
+}
+
+/* Buttons */
+.btn-glow{
+  background:linear-gradient(135deg,#0dcaf0,#6610f2);
+  border:none;
+  color:#fff;
+  box-shadow:0 0 15px #0dcaf0;
+}
+
+/* Lock */
+#lockScreen{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:10;
+}
+
+.gif{width:100%;border-radius:10px;margin-top:10px}
+
+@media(max-width:600px){
+  .envelope-wrap{
+    width:90vw;
+    height:60vw;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lockScreen">
+  <h2>Enter Love Code 🔐</h2>
+  <input type="password" id="code" class="form-control w-50 mb-3">
+  <button class="btn btn-info" onclick="unlock()">Unlock 💜</button>
+</div>
+
+<!-- ENVELOPE -->
+<div class="envelope-wrap" id="envWrap" style="display:none">
+  <div class="envelope" onclick="openEnvelope()">
+
+    <div class="flap"></div>
+    <div class="seal">❤️</div>
+
+    <div class="letter">
+
+      <h2 class="neon-text">🎂 Happy Birthday 💜</h2>
+      <div class="auto-name" id="autoName"></div>
+
+      <div id="finalText" class="letter-display"></div>
+
+      <img class="gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif">
+
+      <h2 class="neon-text">I Love You My Beautiful Wife Yue💜</h2>
+
+    </div>
+  </div>
+</div>
+
+<audio id="music" src="https://cdn.pixabay.com/audio/2022/03/15/audio_c8c8a73467.mp3"></audio>
+
+<script>
+
+/* Auto name insert */
+const loverName = "To MY Wife Yue… 💜";
+autoName.innerText = loverName;
+
+/* Default letter */
+const defaultLetter = `My love,
+
+There are moments in life that feel ordinary while you're living them… and then there are moments that glow so brightly they rewrite the meaning of existence itself. Loving you is one of those moments — except it never faded, never dimmed, never became routine. Every single day with you feels like the first sunrise after a lifetime of darkness.
+
+I still find myself smiling for no reason… and then realizing the reason is you.
+
+Having you in my life didn't just make me happy — it reshaped the architecture of my soul. You walked in quietly, but your presence thundered through every empty hallway inside me. Places I didn't even know were broken started healing the moment you held my hand. You didn't just become part of my world… you became the gravity that keeps it spinning.
+
+Every day with you feels special — not because we're always doing something grand, but because even the smallest seconds feel golden when they're shared with you. A simple conversation becomes a memory. A random laugh becomes a treasure. Even silence feels alive… because it's our silence, warm and safe, wrapped in understanding.
+
+You make ordinary days feel like celebrations.
+
+You make time feel softer.
+
+You make life feel intentional.
+
+And the happiness I feel knowing I'm going to marry you… it's beyond words, beyond metaphors, beyond anything language was designed to hold. It's a quiet, powerful certainty — the kind that settles deep in the chest and says, "You're home."
+
+Marrying you isn't just a milestone for me.
+
+It's the fulfillment of a prayer I didn't even know I was praying.
+
+It's waking up every morning knowing the person I love most isn't just beside me in spirit — but beside me in life. It's building a future where every plan, every dream, every risk, every victory… has your hand woven into it.
+
+I think about the life we're going to create together, and it fills me with a happiness so intense it almost feels unreal.
+
+Late-night talks that stretch into sunrise.
+
+Laughing over nothing until our stomachs hurt.
+
+Holding each other after long days even if it through screen i feel the comfort of your love.
+
+Celebrating wins.
+
+Fighting battles side by side.
+
+Growing old while still feeling young because we have each other.
+
+You're not just the person I love — you're the person I want beside me in every version of the future.
+
+You make me want to be better — not out of pressure, but out of inspiration. Loving you makes me want to grow, build, achieve, protect, and give more than I ever thought I could. You awakened a strength in me that only exists because you exist.
+
+And what amazes me most… is how natural it all feels.
+
+Loving you isn't hard.
+
+Choosing you isn't complicated.
+
+Staying isn't a decision I struggle with.
+
+It's instinct.
+
+It's peace.
+
+It's truth.
+
+You are the calm in my chaos.
+
+The light in my darkest thoughts.
+
+The warmth in my coldest nights.
+
+The voice that quiets my fears.
+
+The smile that resets my entire world.
+
+There are billions of people on this planet… yet somehow my path collided with yours. And out of all possibilities, all timelines, all alternate realities — I still believe I would find you in every one of them.
+
+Because what we have doesn't feel accidental.
+
+It feels destined.
+
+You've seen me in ways no one else has. You've understood pieces of me I struggled to explain even to myself. And instead of turning away, you stepped closer. You accepted me — not just the strong parts, but the fragile ones too.
+
+That kind of love is rare.
+
+That kind of love is sacred.
+
+And I promise you this — I will never take it for granted.
+
+I will cherish you on easy days and hold you tighter on hard ones. I will stand with you when the world feels heavy and celebrate you when life feels light. I will listen, protect, support, and love you with a consistency that never fades.
+
+Because loving you isn't seasonal.
+
+It isn't temporary.
+
+It isn't conditional.
+
+It's permanent.
+
+You make my happiness deeper.
+
+My laughter louder.
+
+My purpose clearer.
+
+You turned "existing" into "living."
+
+And the thought of calling you my wife… it fills my heart with a pride and joy I can't even measure. Not pride in possession — but pride in partnership. Pride in knowing the woman beside me is strong, beautiful, kind, and extraordinary in every way.
+
+I don't just love you.
+
+I admire you.
+
+I respect you.
+
+I'm grateful for you.
+
+Every memory we've created so far is only the beginning. There are still lifetimes of moments waiting for us — trips we haven't taken, dreams we haven't built, jokes we haven't laughed at yet, nights we haven't held each other through.
+
+And the best part?
+
+We get to experience all of it together.
+
+Forever doesn't scare me when it's with you.
+
+It excites me.
+
+Because forever with you doesn't feel long enough.
+
+If I had to summarize what you mean to me, I'd say this:
+
+You are my peace.
+
+My happiness.
+
+My safe place.
+
+My greatest blessing.
+
+My once-in-a-lifetime love.
+
+And as we step toward marriage… toward building our life as one… I want you to know that my heart is completely, endlessly, and fearlessly yours.
+
+Every day feels special with you.
+
+Every breath feels meaningful with you.
+
+Every future feels brighter with you.
+
+I'm so happy you're in my life.
+
+So grateful you chose me.
+
+So honored I get to marry you.
+
+And no matter how many years pass… no matter how much the world changes…
+
+I will still look at you the same way I do now —
+
+Like you're the most beautiful miracle life ever gave me.
+
+Forever yours,
+With all the love my heart can hold. 💜`;
+
+finalText.innerText = defaultLetter;
+
+/* Unlock */
+function unlock(){
+  if(code.value === "143"){
+    lockScreen.style.display="none";
+    envWrap.style.display="block";
+  }else alert("Wrong love code 💔");
+}
+
+/* Open */
+function openEnvelope(){
+  document.querySelector(".envelope").classList.toggle("open");
+  music.play();
+  navigator.vibrate?.(200);
+}
+
+/* Hearts */
+setInterval(()=>{
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💜";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),8000);
+},600);
+
+/* Fireflies */
+setInterval(()=>{
+  let f=document.createElement("div");
+  f.className="firefly";
+  f.style.left=Math.random()*100+"vw";
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),10000);
+},1200);
+
+</script>
+
+</body>
+</html>
